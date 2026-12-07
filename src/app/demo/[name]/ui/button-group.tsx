@@ -78,16 +78,55 @@ export function ButtonGroupSizes() {
   );
 }
 
+type SplitVariant = 'default' | 'accent' | 'secondary' | 'outline' | 'ghost';
+
+function shellType(variant: SplitVariant) {
+  return variant === 'default' || variant === 'accent'
+    ? 'neutral-inverse'
+    : 'neutral';
+}
+
+function ChevronTrigger({
+  variant,
+  narrow,
+}: {
+  variant: SplitVariant;
+  narrow?: boolean;
+}) {
+  const type = shellType(variant);
+  const ghost = variant === 'ghost';
+  const useNarrow = ghost || narrow;
+  const { chevronClassName } = splitIconChevronSizing('icon', { ghost });
+
+  return (
+    <DropdownMenuTrigger
+      render={
+        <Button
+          aria-label="More actions"
+          size={ghost ? undefined : 'icon'}
+          variant={variant}
+          className={useNarrow ? chevronClassName : undefined}>
+          <IconShell
+            size="sm"
+            type={type}
+            hoverable
+            className="transition-transform duration-200 group-data-popup-open/button:rotate-180">
+            <Icon icon="keyboard_arrow_down" />
+          </IconShell>
+        </Button>
+      }
+    />
+  );
+}
+
 export function ButtonGroupSplit() {
-  const variants = [
+  const variants: readonly SplitVariant[] = [
     'default',
     'accent',
     'secondary',
     'outline',
     'ghost',
-  ] as const;
-
-  type Variant = (typeof variants)[number];
+  ];
 
   const options = ['Option 1', 'Option 2', 'Option 3'] as const;
   const [selected, setSelected] =
@@ -110,45 +149,6 @@ export function ButtonGroupSplit() {
       ))}
     </DropdownMenuContent>
   );
-
-  function shellType(variant: Variant) {
-    return variant === 'default' || variant === 'accent'
-      ? 'neutral-inverse'
-      : 'neutral';
-  }
-
-  function ChevronTrigger({
-    variant,
-    narrow,
-  }: {
-    variant: Variant;
-    narrow?: boolean;
-  }) {
-    const type = shellType(variant);
-    const ghost = variant === 'ghost';
-    const useNarrow = ghost || narrow;
-    const { chevronClassName } = splitIconChevronSizing('icon', { ghost });
-
-    return (
-      <DropdownMenuTrigger
-        render={
-          <Button
-            aria-label="More actions"
-            size={ghost ? undefined : 'icon'}
-            variant={variant}
-            className={useNarrow ? chevronClassName : undefined}>
-            <IconShell
-              size="sm"
-              type={type}
-              hoverable
-              className="transition-transform duration-200 group-data-popup-open/button:rotate-180">
-              <Icon icon="keyboard_arrow_down" />
-            </IconShell>
-          </Button>
-        }
-      />
-    );
-  }
 
   return (
     <div className="flex flex-col items-start gap-8">

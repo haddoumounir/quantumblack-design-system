@@ -1,8 +1,15 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { exampleComponentMaps } from '@/app/demo/[name]/index';
 import { Renderer } from '@/app/demo/[name]/renderer';
+import { ButtonGroupSplit } from '@/app/demo/[name]/ui/button-group';
 import { Button } from '@/components/ui/button';
 import {
   ButtonGroup,
@@ -30,6 +37,20 @@ describe(`${componentName} — all examples render`, () => {
       ).not.toThrow();
     },
   );
+});
+
+describe(`${componentName} — split demo`, () => {
+  it('keeps the menu trigger mounted after picking an option', async () => {
+    render(<ButtonGroupSplit />);
+    const [trigger] = screen.getAllByRole('button', { name: 'More actions' });
+
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByText('Option 2'));
+
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    expect(trigger.isConnected).toBe(true);
+  });
 });
 
 describe(`${componentName} — structure`, () => {
